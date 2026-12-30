@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZLENIX</title>
-<meta name="description" content="ZLENIX — jeux pixel. GRIDFIGHT : roguelike tactique au tour par tour où ta barre de vie est une grille.">
+<meta name="description" content="ZLENIX — jeux pixel. GRIDFIGHT : roguelike tactique au tour par tour où ta barre de vie est une grille. JUMP : une grenouille grimpe de mur de miel en mur de miel.">
 <meta name="theme-color" content="#1a1c2c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231a1c2c'/%3E%3Cpath d='M1 1h6v1H5v1H4v1H3v1H2v1h5v1H1V6h1V5h1V4h1V3h1V2H1z' fill='%2373eff7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
   /* Sweetie 16 — the palette GRIDFIGHT uses */
   :root {
@@ -50,11 +50,11 @@
     background: repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 2px, transparent 2px 4px);
   }
 
-  main {
+  .arcade {
     position: relative; z-index: 1;
     min-height: 100svh;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 40px; padding: 48px 16px;
+    gap: 40px; padding: 48px 16px 136px;
     text-align: center;
   }
 
@@ -143,11 +143,89 @@
   .url { font-size: 20px; color: var(--slate); }
   .url a { color: var(--sky); }
 
-  footer {
-    font-family: "Press Start 2P", monospace; font-size: 9px; color: var(--slate);
-    letter-spacing: .12em;
+  /* JUMP's world: from here down, the page is a level of the game, built with
+     sprites exported from the game itself (jump/*.webp).
+     --u is one game unit. z-index 4 puts it above the CRT scanlines and the stars. */
+  .jump-world {
+    --u: 1.25px;
+    --j-ink: #2b1b4d; --j-sky: #ff9e75; --j-leaf: #7ed957; --j-fly: #fff26b;
+    position: relative; z-index: 4;
+    background: var(--j-sky); color: var(--j-ink);
+    font: 500 20px/1.4 "Baloo 2", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+    image-rendering: auto;
   }
-  footer b { color: var(--cyan); font-weight: normal; }
+  .jump-world img { display: block; height: auto; }
+  /* Honey ceiling: the border between the two worlds */
+  .honey {
+    position: absolute; inset: 0 0 auto; height: calc(82 * var(--u)); z-index: 2; pointer-events: none;
+    background: url(jump/miel-plafond.webp) 50% 0 / calc(442 * var(--u)) 100% repeat-x;
+  }
+  /* The frog peeks over the border, into the arcade */
+  .peek { position: absolute; z-index: 1; top: 0; left: 50%; width: 128px; margin: -92px 0 0 -64px; }
+  /* Side walls: honey on the left, bouncy cushions on the right */
+  .jump-hero::before, .jump-hero::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(66 * var(--u)); z-index: 1;
+    background: url(jump/miel-mur.webp) 0 0 / 100% calc(442 * var(--u)) repeat-y;
+  }
+  .jump-hero::after {
+    left: auto; right: 0; transform: scaleX(-1);
+    background: url(jump/coussins.webp) 0 0 / 100% calc(60 * var(--u)) repeat-y;
+  }
+  .jump-hero {
+    position: relative;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px;
+    padding: calc(100 * var(--u)) max(calc(66 * var(--u) + 24px), calc(50% - 600px)) calc(60 * var(--u));
+    background:
+      url(jump/nuee.webp) 4% 34% / 340px no-repeat,
+      url(jump/nuee.webp) 47% 96% / 420px no-repeat,
+      url(jump/nuee.webp) 88% 30% / 460px no-repeat;
+  }
+  .jump-words { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .jump-world h2 {
+    font: 800 clamp(84px, 14vw, 180px)/.85 "Baloo 2", "Arial Rounded MT Bold", sans-serif;
+    color: var(--j-leaf); text-shadow: none;
+    -webkit-text-stroke: clamp(12px, 1.7vw, 22px) var(--j-ink); paint-order: stroke fill;
+    padding-top: .08em;
+  }
+  .jump-words p { font-size: clamp(19px, 2vw, 24px); max-width: 22em; }
+  .jump-world .play {
+    font: 800 28px/1.2 "Baloo 2", "Arial Rounded MT Bold", sans-serif;
+    color: var(--j-ink); background: var(--j-leaf);
+    padding: 14px 38px; border: 5px solid var(--j-ink); border-radius: 22px;
+    box-shadow: 0 7px 0 var(--j-ink);
+    transition: transform .1s, box-shadow .1s;
+  }
+  .jump-world .play:hover { background: #95ea6e; }
+  .jump-world .play:focus-visible { background: #95ea6e; outline: 4px solid var(--j-fly); outline-offset: 3px; }
+  .jump-world .play:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--j-ink); }
+  .jump-words .link { font-size: 17px; }
+  .jump-words .link a { color: inherit; }
+
+  /* The level: a 460 x 470 stage, sprites placed in game units with --x --y --w */
+  .level { container-type: inline-size; width: 100%; max-width: 620px; aspect-ratio: 460 / 470; position: relative; justify-self: end; }
+  .level img {
+    position: absolute;
+    left: calc(var(--x) * 100cqw / 460); top: calc(var(--y) * 100cqw / 460); width: calc(var(--w) * 100cqw / 460);
+  }
+  .swing { transform-origin: 50% 7%; animation: swing 2.6s ease-in-out infinite alternate; }
+  .float { animation: float 1.5s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+  @keyframes swing { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
+  @keyframes float { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
+
+  /* Grass at the bottom of the level */
+  footer {
+    position: relative; z-index: 2; margin-top: calc(-36 * var(--u)); height: calc(110 * var(--u));
+    padding-top: calc(60 * var(--u)); text-align: center; font-size: 17px; font-weight: 800;
+    background: url(jump/sol.webp) 50% 0 / calc(376 * var(--u)) 100% repeat-x;
+  }
+  footer b { font-weight: 800; }
+
+  @media (max-width: 760px) {
+    .jump-world { --u: .9px; }
+    .jump-hero { --u: .55px; grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 108px calc(66 * var(--u) + 16px) 56px; background-size: 220px, 260px, 280px; }
+    .jump-world .play { align-self: stretch; text-align: center; }
+    .level { justify-self: center; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -157,6 +235,7 @@
 <body>
 <div class="stars" aria-hidden="true"></div>
 <main>
+<div class="arcade">
   <header>
     <h1>ZLENIX</h1>
     <p class="tagline">PIXEL GAMES <span class="blink">▮</span></p>
@@ -170,8 +249,34 @@
     <a class="play" href="https://gridfight.web.app" rel="noopener">▶ JOUER</a>
     <p class="url"><a href="https://gridfight.web.app" rel="noopener">gridfight.web.app</a></p>
   </section>
+</div>
 
+<section class="jump-world" aria-labelledby="jump">
+  <img class="peek" src="jump/grenouille.webp" width="360" height="365" alt="">
+  <div class="honey" aria-hidden="true"></div>
+  <div class="jump-hero">
+    <div class="jump-words">
+      <h2 id="jump">Jump</h2>
+      <p>Une grenouille grimpe le plus haut possible, de mur de miel en mur de miel, avec sa langue pour se rattraper.</p>
+      <a class="play" href="jump/">Jouer</a>
+      <p class="link"><a href="https://jump-grenouille.web.app" rel="noopener">jump-grenouille.web.app</a></p>
+    </div>
+    <div class="level" aria-hidden="true">
+      <img src="jump/nuage.webp" width="148" height="64" alt="" style="--x:14;--y:92;--w:148">
+      <img src="jump/planche.webp" width="146" height="50" alt="" style="--x:214;--y:30;--w:146">
+      <img class="swing" src="jump/langue.webp" width="68" height="206" alt="" style="--x:253;--y:40;--w:68">
+      <img src="jump/champignon.webp" width="133" height="54" alt="" style="--x:52;--y:330;--w:133">
+      <img src="jump/planche.webp" width="146" height="50" alt="" style="--x:290;--y:392;--w:146">
+      <img src="jump/pot.webp" width="64" height="54" alt="" style="--x:334;--y:347;--w:64">
+      <img class="float" src="jump/mouche.webp" width="48" height="48" alt="" style="--x:150;--y:216;--w:48">
+      <img class="float" src="jump/mouche.webp" width="48" height="48" alt="" style="--x:398;--y:120;--w:48;--d:-.9s">
+      <img class="float" src="jump/mouche.webp" width="48" height="48" alt="" style="--x:222;--y:300;--w:48;--d:-.4s">
+      <img class="float" src="jump/bourdon.webp" width="56" height="58" alt="" style="--x:380;--y:236;--w:56;--d:-1.2s">
+      <img class="float" src="jump/papillon.webp" width="40" height="40" alt="" style="--x:60;--y:22;--w:40;--d:-.6s">
+    </div>
+  </div>
   <footer>© 2026 <b>ZLENIX</b> · INSERT COIN</footer>
+</section>
 </main>
 <script>
   // Health grid demo: random hits switch tiles off; when empty, it refills.
