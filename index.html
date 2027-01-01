@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZLENIX</title>
-<meta name="description" content="ZLENIX — jeux pixel. GRIDFIGHT : roguelike tactique au tour par tour où ta barre de vie est une grille. JUMP : une grenouille grimpe de mur de miel en mur de miel.">
+<meta name="description" content="ZLENIX — jeux pixel. GRIDFIGHT : roguelike tactique au tour par tour où ta barre de vie est une grille. JUMP : une grenouille grimpe de mur de miel en mur de miel. JEU DE CARTE : des cartes, un dé et un bot à aplatir.">
 <meta name="theme-color" content="#1a1c2c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231a1c2c'/%3E%3Cpath d='M1 1h6v1H5v1H4v1H3v1H2v1h5v1H1V6h1V5h1V4h1V3h1V2H1z' fill='%2373eff7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -213,11 +213,50 @@
   @keyframes float { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
 
   /* Grass at the bottom of the level */
-  footer {
+  .sol {
     position: relative; z-index: 2; margin-top: calc(-36 * var(--u)); height: calc(110 * var(--u));
-    padding-top: calc(60 * var(--u)); text-align: center; font-size: 17px; font-weight: 800;
     background: url(jump/sol.webp) 50% 0 / calc(376 * var(--u)) 100% repeat-x;
   }
+
+  /* JEU DE CARTE's world: the game's green dotted table, with cards drawn by the game itself (js/art.js) */
+  .table-world {
+    --c-ink: #2b1b2e; --c-gold: #ffd84a;
+    position: relative; z-index: 4; color: var(--c-ink); image-rendering: auto;
+    background: #6fae5c radial-gradient(#7fbd6a 18%, transparent 19%) 0 0 / 46px 46px;
+    border-top: 6px solid var(--c-ink);
+    font: 600 20px/1.4 "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Baloo 2", cursive;
+  }
+  .table-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px;
+    padding: 90px max(32px, calc(50% - 560px)) 70px;
+  }
+  .table-words { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .table-world h2 {
+    font: 800 clamp(56px, 8vw, 104px)/.95 "Baloo 2", "Arial Rounded MT Bold", sans-serif;
+    color: var(--c-gold); text-shadow: none; -webkit-text-stroke: clamp(10px, 1.2vw, 16px) var(--c-ink); paint-order: stroke fill;
+  }
+  .table-words p { font-size: clamp(19px, 2vw, 23px); max-width: 22em; }
+  .table-world .play {
+    font: inherit; font-size: 26px; color: var(--c-ink); background: var(--c-gold);
+    padding: 12px 38px; border: 5px solid var(--c-ink); border-radius: 18px; box-shadow: 0 7px 0 var(--c-ink);
+    transition: transform .1s, box-shadow .1s;
+  }
+  .table-world .play:hover { background: #ffe681; }
+  .table-world .play:focus-visible { background: #ffe681; outline: 4px solid #fff; outline-offset: 3px; }
+  .table-world .play:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--c-ink); }
+  .eventail { display: flex; justify-content: center; padding: 20px 0; }
+  .carte {
+    flex: 0 1 190px; min-width: 0; margin: 0 -5px; padding: 14px 8px 18px; text-align: center; line-height: 1.15;
+    font-size: clamp(13px, 1.5vw, 18px); background: #fff6df; border: 5px solid var(--c-ink); border-radius: 20px 16px 22px 15px;
+    box-shadow: 0 7px 0 var(--c-ink); transform: translateY(var(--y)) rotate(var(--r)); transition: transform .15s;
+  }
+  .carte svg { display: block; width: 100%; height: auto; margin-bottom: 10px; }
+  .carte:nth-child(1) { --r: -10deg; --y: 18px; } .carte:nth-child(2) { --r: -3deg; --y: 0px; }
+  .carte:nth-child(3) { --r: 4deg; --y: 2px; } .carte:nth-child(4) { --r: 11deg; --y: 22px; }
+  .carte:hover { transform: translateY(-14px) rotate(0deg); z-index: 1; }
+  .carte.arme { background: #ffe3d0; } .carte.main { background: #e3f2d0; } .carte.armure { background: #dcebfa; }
+
+  footer { padding: 0 16px 28px; text-align: center; font-size: 17px; }
   footer b { font-weight: 800; }
 
   @media (max-width: 760px) {
@@ -225,6 +264,8 @@
     .jump-hero { --u: .55px; grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 108px calc(66 * var(--u) + 16px) 56px; background-size: 220px, 260px, 280px; }
     .jump-world .play { align-self: stretch; text-align: center; }
     .level { justify-self: center; }
+    .table-hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 56px 28px 48px; }
+    .table-world .play { align-self: stretch; text-align: center; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -273,6 +314,28 @@
       <img class="float" src="jump/mouche.webp" width="48" height="48" alt="" style="--x:222;--y:300;--w:48;--d:-.4s">
       <img class="float" src="jump/bourdon.webp" width="56" height="58" alt="" style="--x:380;--y:236;--w:56;--d:-1.2s">
       <img class="float" src="jump/papillon.webp" width="40" height="40" alt="" style="--x:60;--y:22;--w:40;--d:-.6s">
+    </div>
+  </div>
+  <div class="sol" aria-hidden="true"></div>
+</section>
+
+<section class="table-world" aria-labelledby="cartes">
+  <div class="table-hero">
+    <div class="table-words">
+      <h2 id="cartes">Jeu de carte</h2>
+      <p>Pioche des armes, des armures et des héros un peu bêtes, lance le dé et aplatis le bot.</p>
+      <a class="play" href="jeu-de-carte/">Jouer</a>
+    </div>
+    <div class="eventail" aria-hidden="true">
+      <div class="carte perso"><svg viewBox="0 0 120 120" aria-hidden="true" stroke="#2b1b2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 118q2-32 48-32t48 32z" fill="#ffc79a"/><path d="M34 118L74 86l14 4-28 28z" fill="#8a5a35"/>
+    <path d="M30 40Q8 70 26 92q10-4 9-20zM90 40q22 30 4 52q-10-4-9-20z" fill="#e8622c"/>
+    <rect x="33" y="32" width="54" height="60" rx="20" fill="#ffc79a"/>
+    <path d="M31 40q29-24 58 0l-1 9q-28-12-56 0z" fill="#8f98a8"/>
+    <path d="M32 38Q10 36 13 12q8 14 24 14zM88 38q22-2 19-26q-8 14-24 14z" fill="#fff3d6"/>
+    <path d="M38 48l19 5M82 45l-17 7" stroke-width="6"/><circle cx="51" cy="61" r="9" fill="#fff"/><circle cx="54" cy="63" r="3.42" fill="#2b1b2e" stroke="none"/><circle cx="69" cy="59" r="6.5" fill="#fff"/><circle cx="67" cy="57.5" r="2.47" fill="#2b1b2e" stroke="none"/><path d="M46 74h28q-2 15-14 15t-14-15z" fill="#5b1f33"/><path d="M53 74h7v7h-7zM63 74h6v5h-6z" fill="#fff" stroke-width="2"/></svg><b>Barbare</b></div>
+      <div class="carte arme"><svg viewBox="0 0 120 120" aria-hidden="true" stroke="#2b1b2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(36 44) scale(1.1)"><path d="M0-26q3 12 12 18 10 20-12 26-22-6-12-24 2 6 6 6-2-14 6-26z" fill="#ff8a3c"/><path d="M0-6q9 12 0 20-9-8 0-20z" fill="#ffd84a" stroke="none"/></g><g transform="translate(84 40) scale(1.2)"><path d="M0-26q3 12 12 18 10 20-12 26-22-6-12-24 2 6 6 6-2-14 6-26z" fill="#ff8a3c"/><path d="M0-6q9 12 0 20-9-8 0-20z" fill="#ffd84a" stroke="none"/></g><g transform="translate(80 68) scale(0.8)"><path d="M0-26q3 12 12 18 10 20-12 26-22-6-12-24 2 6 6 6-2-14 6-26z" fill="#ff8a3c"/><path d="M0-6q9 12 0 20-9-8 0-20z" fill="#ffd84a" stroke="none"/></g><path d="M46 80Q36 40 60 3Q80 26 70 50q-4 14 4 30z" fill="#ffb066"/><path d="M24 84q36-14 72 0v9q-36-10-72 0z" fill="#ffd84a"/><rect x="51" y="90" width="18" height="20" rx="5" fill="#e5484d"/><circle cx="60" cy="112" r="6" fill="#ffd84a"/><circle cx="51.35" cy="38" r="7.6499999999999995" fill="#fff"/><circle cx="53.9" cy="39.7" r="2.907" fill="#2b1b2e" stroke="none"/><circle cx="66.65" cy="36.3" r="5.5249999999999995" fill="#fff"/><circle cx="64.95" cy="35.025" r="2.0995" fill="#2b1b2e" stroke="none"/><path d="M46 54q13 11 26 -2" fill="none"/><path d="M59 59q-1 13 6 12q6-1 3-14z" fill="#ff7d9c"/></svg><b>Épée de feu</b></div>
+      <div class="carte main"><svg viewBox="0 0 120 120" aria-hidden="true" stroke="#2b1b2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 34h22v-8h80v20q-24 4-30 22v14l18 12v14H26V94l18-12V68Q40 52 26 50 8 48 6 34z" fill="#77809a"/><path d="M28 26h80v9H28z" fill="#a5aec4"/><circle cx="53" cy="52" r="9" fill="#fff"/><circle cx="56" cy="54" r="3.42" fill="#2b1b2e" stroke="none"/><circle cx="71" cy="50" r="6.5" fill="#fff"/><circle cx="69" cy="48.5" r="2.47" fill="#2b1b2e" stroke="none"/><path d="M47 66h28q-2 15-14 15t-14-15z" fill="#5b1f33"/><path d="M54 66h7v7h-7zM64 66h6v5h-6z" fill="#fff" stroke-width="2"/></svg><b>Enclume</b></div>
+      <div class="carte armure"><svg viewBox="0 0 120 120" aria-hidden="true" stroke="#2b1b2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M30 16l4-14 9 18M90 16L86 2l-9 18M14 38L2 30l18-4M106 38l12-8-18-4M29 64L12 60l16-10M91 64l17-4-16-10M29 88l-16 0 15-12M91 88l16 0-15-12" fill="#fff3d6"/><path d="M30 16l18 8q12 8 24 0l18-8 18 24-16 14 2 54q-34 12-68 0l2-54-16-14z" fill="#5b8c4a"/><path d="M52 90l8-14 8 14z" fill="#fff3d6"/><circle cx="51" cy="48" r="9" fill="#fff"/><circle cx="54" cy="50" r="3.42" fill="#2b1b2e" stroke="none"/><circle cx="69" cy="46" r="6.5" fill="#fff"/><circle cx="67" cy="44.5" r="2.47" fill="#2b1b2e" stroke="none"/><path d="M50 66q10-7 20 1M46 36l12 5M74 34l-12 5" fill="none"/></svg><b>Armure à épines</b></div>
     </div>
   </div>
   <footer>© 2026 <b>ZLENIX</b> · INSERT COIN</footer>
